@@ -13,7 +13,9 @@ struct Baliza {
 };
 
 Baliza balizas[] = {
-  { "ROJA", 6, 1, 150, 700, 128, 1, NULL },
+  { "ROJA",     6, 1, 150, 700, 128, 1, NULL },
+  { "AMARILLA", 7, 2, 120, 900, 150, 1, NULL },
+  { "AZUL",     8, 3,  90, 1200, 180, 2, NULL },
 };
 const uint8_t TOTAL = sizeof(balizas) / sizeof(balizas[0]);
 
