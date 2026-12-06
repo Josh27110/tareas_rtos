@@ -41,9 +41,45 @@ void crearBaliza(Baliza &b) {
   Serial.println(r == pdPASS ? F(": creada") : F(": ERROR al crear"));
 }
 
+bool suspendida[TOTAL];   // todas inician en false
+
+void reporte() {
+  for (uint8_t i = 0; i < TOTAL; i++) {
+    Baliza &b = balizas[i];
+    Serial.print(i + 1);
+    Serial.print(F(") "));
+    Serial.print(b.nombre);
+    if (b.handle == NULL) {
+      Serial.println(F(" | eliminada"));
+      continue;
+    }
+    Serial.print(F(" | prio "));
+    Serial.print(uxTaskPriorityGet(b.handle));
+    Serial.print(F(" | pila libre "));
+    Serial.print(uxTaskGetStackHighWaterMark(b.handle));
+    Serial.println(suspendida[i] ? F(" | suspendida") : F(" | activa"));
+  }
+  Serial.print(F("CONSOLA | pila libre "));
+  Serial.println(uxTaskGetStackHighWaterMark(NULL));
+}
+
+// Unica tarea que usa Serial una vez arrancado el sistema (evita mensajes mezclados)
+void tareaConsola(void *pvParameters) {
+  (void) pvParameters;
+
+  for (;;) {
+    if (Serial.read() == 'r') reporte();
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
+}
+
 void setup() {
   Serial.begin(9600);
   for (uint8_t i = 0; i < TOTAL; i++) crearBaliza(balizas[i]);
+  // Sin handle (NULL): nadie necesita administrar la consola
+  if (xTaskCreate(tareaConsola, "CONSOLA", 256, NULL, 3, NULL) != pdPASS)
+    Serial.println(F("CONSOLA: ERROR al crear"));
+  Serial.println(F("Comando: r = reporte"));
 }
 
 void loop() {}   // se ejecuta dentro de la tarea Idle
